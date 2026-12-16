@@ -1,19 +1,15 @@
-## Ce am făcut
+## Ce se schimbă
 
 Închide #
 
-## Cum am verificat
+## Verificare
 
-Comanda rulată și ultimul rând tipărit:
+Comanda rulată și rezultatul ei:
 
 ```text
 
 ```
 
-## Verific înainte să cer recenzia
-
-- [ ] Am citit tot codul și pot explica fiecare funcție.
-- [ ] Testele trec la mine și niciun test al meu nu e sărit.
-- [ ] Am atins numai fișierele din issue.
-- [ ] N-am copiat cod sau text din alte proiecte sau de pe internet.
-- [ ] Pot răspunde la cele două întrebări din issue.
+- [ ] Am citit toată schimbarea și o pot explica.
+- [ ] Toate testele trec.
+- [ ] Am modificat numai fișierele din issue.

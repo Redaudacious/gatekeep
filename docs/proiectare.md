@@ -1,15 +1,12 @@
 # Proiectarea
 
-Documentul arată modulele programului, datele care trec între ele și motivele alegerilor. Explicația simplă a algoritmilor
-e în [proiectul pe înțeles](pe-inteles.md).
+Aici descriem modulele programului, datele schimbate între ele și deciziile luate. Teoria e în
+[Cum funcționează](cum-functioneaza.md).
 
-Semnăturile funcțiilor sunt deja în `gatekeep/`. Codul din spatele lor se scrie după issue-uri. Când codul cere altceva
-decât scrie aici, echipa hotărăște împreună și schimbă documentul.
+## Structura generală
 
-## Imaginea de ansamblu
-
-Programul are două drumuri. **Antrenarea** învață din mesaje și scrie `model.json`. **Verificarea** citește modelul și dă
-verdictul pentru un mesaj nou.
+La antrenare, programul pornește de la mesajele etichetate și scrie `model.json`. La verificare, citește modelul salvat și
+clasifică un mesaj nou.
 
 ```mermaid
 flowchart LR
@@ -26,24 +23,22 @@ flowchart LR
     A --> R[atac sau normal]
 ```
 
-`antreneaza.py` nu apare în diagramă, fiindcă el cheamă pe rând celelalte module. Vectorul `y` ajunge și la `model.py`, și
-la `evaluare.py`.
+`antreneaza.py` lipsește din diagramă pentru că doar apelează celelalte module. Vectorul `y` este folosit și de `model.py`, și
+de `evaluare.py`.
 
 ## Modulele
 
-| Modulul | Autorul | Responsabilitatea | Ce nu face |
-|---|---|---|---|
-| `date.py` | David | citește mesajele și etichetele dintr-un CSV | nu curăță textul |
-| `tfidf.py` | David | face din text vectori și calculează matricea K | nu știe ce e un atac |
-| `evolutiv.py` | Cosmin | caută multiplicatorii α | nu vede textele, numai K și y |
-| `model.py` | Mihai | calculează granița, dă verdictul, scrie și citește modelul | nu antrenează |
-| `evaluare.py` | Mihai | calculează metricile și soluția exactă din scikit-learn | nu schimbă modelul |
-| `antreneaza.py` | Mihai | leagă modulele, de la CSV la `model.json` | nu are formule proprii |
-| `aplicatie.py` | Mihai | arată parametrii, graficul, cifrele și verdictul | nu calculează scorul |
+| Modulul | Autorul | Rolul |
+|---|---|---|
+| `date.py` | David | citește mesajele și etichetele din CSV |
+| `tfidf.py` | David | curăță textul, calculează vectorii TF-IDF și matricea K |
+| `evolutiv.py` | Cosmin | caută multiplicatorii α, pornind numai de la K și y |
+| `model.py` | Mihai | calculează w și b, clasifică un mesaj, salvează și încarcă modelul |
+| `evaluare.py` | Mihai | calculează metricile și le compară cu soluția din scikit-learn |
+| `antreneaza.py` | Mihai | execută antrenarea completă, de la CSV la `model.json` |
+| `aplicatie.py` | Mihai | interfața grafică |
 
-Fiecare modul are un singur autor. Astfel, doi colegi nu schimbă același fișier în același timp.
-
-### Cine pe cine cheamă
+### Dependențele
 
 ```mermaid
 flowchart TD
@@ -57,14 +52,14 @@ flowchart TD
     M --> T
 ```
 
-O săgeată înseamnă „folosește”. Săgețile nu fac niciun cerc, deci fiecare modul se poate testa fără cele de deasupra lui.
-`aplicatie.py` și `antreneaza.py` mai iau din `evolutiv.py` clasa `Parametri`.
+O săgeată înseamnă „folosește”. Nu există dependențe circulare, deci modulele de jos pot fi testate separat.
+`aplicatie.py` folosește din `evolutiv.py` numai clasa `Parametri`.
 
-## Datele care trec între module
+## Datele schimbate între module
 
-La antrenare sunt n = 546 de mesaje și m = 500 de cuvinte în vocabular.
+Notăm cu n = 546 numărul mesajelor de antrenare și cu m = 500 mărimea vocabularului.
 
-| Numele | Forma | Cine îl face | Cine îl folosește | Regula |
+| Numele | Dimensiunea | Produs de | Folosit de | Proprietăți |
 |---|---|---|---|---|
 | `texte` | listă de n mesaje | `incarca` | `Vectorizator` | ordinea din CSV se păstrează |
 | `y` | n numere | `incarca` | `rezolva`, `din_alfa`, `metrici`, `compara` | +1 e atac, −1 e mesaj normal |
@@ -73,10 +68,9 @@ La antrenare sunt n = 546 de mesaje și m = 500 de cuvinte în vocabular.
 | `alfa` | n numere | `rezolva` | `din_alfa` | 0 ≤ αᵢ ≤ C și Σ αᵢyᵢ = 0 |
 | `istoric` | generații + 1 numere | `rezolva` | `antreneaza.py`, fereastra | nu scade niciodată |
 
-Poziția i înseamnă același mesaj în `texte`, `y`, `X`, `K` și `alfa`. Dacă un modul schimbă ordinea, rezultatul e greșit
-fără nicio eroare.
+Indicele i se referă la același mesaj în `texte`, `y`, `X`, `K` și `alfa`, deci niciun modul nu schimbă ordinea mesajelor.
 
-## Funcțiile contractului
+## Funcțiile principale
 
 | Funcția | Rezultatul |
 |---|---|
@@ -95,9 +89,7 @@ fără nicio eroare.
 | `compara(X, y, C)` | metricile și fitness-ul soluției exacte |
 | `antreneaza(parametri, la_generatie)` | modelul, istoricul, metricile și timpul |
 
-Testele din `teste/` verifică deja partea lui David și partea lui Cosmin. Testele celorlalte module vin odată cu codul lor.
-
-## Antrenarea, pas cu pas
+## Antrenarea
 
 ```mermaid
 sequenceDiagram
@@ -119,20 +111,15 @@ sequenceDiagram
     A-->>F: modelul, istoricul și metricile
 ```
 
-1. `antreneaza.py` citește mesajele și calculează X și K o singură dată.
-2. `rezolva` caută multiplicatorii și anunță fiecare generație prin funcția `la_generatie`.
-3. `din_alfa` calculează w și b din multiplicatori.
-4. `evaluare.py` calculează metricile pe antrenare și pe test.
-5. Comanda `python -m gatekeep.antreneaza` salvează modelul. Fereastra îl folosește numai cât e deschisă.
+Matricea K se calculează o singură dată, înaintea algoritmului evolutiv. Comanda `python -m gatekeep.antreneaza` salvează
+modelul în `model.json`. Modelul antrenat din aplicație este folosit numai până la închiderea ei.
 
-`la_generatie` e o funcție primită ca parametru. De aceea `evolutiv.py` nu știe nimic despre fereastră și merge la fel din
-linia de comandă, din teste și din aplicație.
+`rezolva` primește funcția `la_generatie` și o apelează după fiecare generație. Așa poate raporta progresul fără să depindă de
+interfața grafică.
 
-### Fereastra nu îngheață
-
-Antrenarea rulează în alt fir de execuție, adică în paralel cu fereastra. Tkinter nu e făcut să fie schimbat din alt fir. De
-aceea firul antrenării pune fiecare generație într-o coadă. Fereastra citește coada la 50 de milisecunde și desenează
-graficul.
+În aplicație, antrenarea rulează pe un fir de execuție separat, ca fereastra să răspundă în continuare. Widget-urile Tkinter
+sunt modificate numai din firul principal. Firul de antrenare pune valorile într-o coadă, citită la fiecare 50 ms pentru a
+actualiza graficul.
 
 ## O generație a algoritmului
 
@@ -156,27 +143,24 @@ flowchart LR
 | felul mutației | resetare |
 | C | 1 |
 
-Ajustarea stă după mutație și înaintea fitness-ului. Astfel, algoritmul compară numai soluții care respectă
-constrângerile.
+Ajustarea se face după mutație și înainte de calculul fitness-ului, deci comparăm numai soluții care respectă constrângerile.
 
 ## Verificarea unui mesaj
 
 1. `curata` împarte mesajul în cuvinte.
-2. `transforma` face vectorul x, cu vocabularul și idf-ul din model.
+2. `transforma` calculează vectorul x, cu vocabularul și valorile idf din model.
 3. `scor` calculează `w · x + b`.
-4. `e_atac` răspunde „atac” la un scor de cel puțin 0.
+4. `e_atac` întoarce adevărat pentru un scor de cel puțin 0.
 
-Un mesaj fără niciun cuvânt din vocabular e normal, orice valoare ar avea b. Fără regula asta, pragul singur ar hotărî
-despre un mesaj pe care modelul nu îl cunoaște deloc.
-
-Algoritmul evolutiv și cele 546 de mesaje nu mai sunt necesare aici. Verificarea are nevoie numai de `model.json`.
+Un mesaj fără cuvinte din vocabular are vectorul nul, iar scorul lui ar fi chiar b. Pentru că modelul nu are nicio informație
+despre el, îl considerăm normal.
 
 ## Formatele fișierelor
 
 **`date/antrenare.csv` și `date/test.csv`** au coloanele `text` și `label`, în UTF-8. Eticheta 1 înseamnă atac, iar 0 înseamnă
 mesaj normal.
 
-**`model.json`** are câmpurile de mai jos. Exemplul e scurtat la două cuvinte, cu numere inventate:
+**`model.json`** are structura de mai jos. Exemplul are numai două cuvinte, iar valorile sunt ilustrative:
 
 ```json
 {
@@ -189,47 +173,32 @@ mesaj normal.
 }
 ```
 
-Listele `vocabular`, `idf` și `w` au aceeași lungime și aceeași ordine. Fișierul e JSON, deci îl poate citi orice program,
-în orice limbaj.
+Listele `vocabular`, `idf` și `w` au aceeași lungime și aceeași ordine.
 
-## Când ceva nu merge
+## Tratarea erorilor
 
-| Situația | Ce face programul |
+| Situația | Comportamentul |
 |---|---|
 | `model.json` are altă versiune sau liste de lungimi diferite | `incarca` refuză fișierul, cu motivul |
 | toți multiplicatorii sunt 0 | `din_alfa` se oprește, fiindcă nu există vectori suport |
 | o clasă are suma multiplicatorilor 0 | `ajusteaza` pune 0 peste tot |
 | modelul nu prezice niciun atac | `metrici` dă precizia 0, fără împărțire la zero |
-| un parametru din fereastră e greșit | antrenarea nu pornește, iar fereastra spune ce câmp sau ce limită e de corectat |
-| antrenarea se oprește cu o eroare | fereastra arată eroarea și rămâne deschisă |
+| un parametru din aplicație nu este valid | antrenarea nu pornește și apare un mesaj cu problema găsită |
+| antrenarea se oprește cu o eroare | aplicația afișează eroarea și rămâne deschisă |
 
-## Alegerile și motivele lor
+## Decizii
 
-| Alegerea | Motivul | Ce pierdem |
-|---|---|---|
-| nucleul liniar | din w se vede ponderea fiecărui cuvânt, deci verdictul se poate explica | o graniță curbă |
-| vocabular de 500 de cuvinte | modelul rămâne mic | cuvintele rare |
-| K calculată o singură dată | fitness-ul o folosește la fiecare individ, iar ea nu se schimbă | memorie pentru 546 × 546 de numere |
-| ajustare, nu penalizare în fitness | fiecare individ e o soluție validă | un pas în plus pentru fiecare copil |
-| o sămânță fixă | aceeași rulare dă aceleași cifre, deci rezultatele se pot verifica | o rulare nu arată cât variază rezultatul, de aceea experimentele au trei semințe |
-| scikit-learn numai la comparație | algoritmul evaluat e scris de echipă | nimic |
+**Nucleul liniar.** Cu el putem calcula w explicit și putem arăta contribuția fiecărui cuvânt la verdict. Dezavantajul este că
+nu obținem granițe neliniare.
 
-Ajustarea e făcută de echipă. Ea nu e procedura din secțiunea V.C a articolului din cerințe, fiindcă n-am avut textul lui.
+**Vocabularul de 500 de cuvinte.** Păstrează modelul mic, dar pierde cuvintele rare.
 
-## Cum lucrăm fără să ne așteptăm
+**Ajustarea în locul unei penalizări în fitness.** Fiecare individ evaluat este o soluție validă, cu prețul unui calcul în plus
+pentru fiecare copil. Procedura este a noastră și nu urmează secțiunea V.C a articolului indicat în cerințe, la care nu am
+avut acces.
 
-Fiecare parte pornește cu un înlocuitor, până vine partea adevărată:
+**Sămânța fixă a generatorului aleatoriu.** Rezultatele se pot reproduce. Pentru că o singură rulare nu arată variația lor,
+experimentele folosesc trei semințe.
 
-- David nu depinde de nimeni.
-- Cosmin folosește `puncte_2d` în locul mesajelor.
-- Mihai folosește în teste un vectorizator mic și o antrenare falsă.
-
-La issue-ul „Mihai 4”, părțile se leagă și înlocuitorii rămân numai în teste.
-
-## Întrebări pentru fiecare
-
-Fiecare își citește partea și o corectează printr-un pull request, dacă vede altfel.
-
-- **David:** ce se schimbă în celelalte module, dacă vocabularul are 1.000 de cuvinte?
-- **Cosmin:** de ce `rezolva` primește K, nu mesajele?
-- **Mihai:** de ce `model.json` ține și `idf`, nu numai w și b?
+**scikit-learn numai la comparație.** TF-IDF, algoritmul evolutiv și clasificarea sunt implementate în proiect. Soluția din
+scikit-learn arată cât de aproape ajunge algoritmul evolutiv de optim.
