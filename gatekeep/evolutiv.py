@@ -1,0 +1,48 @@
+"""Problema duală a SVM, rezolvată cu un algoritm evolutiv. Partea lui Cosmin."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+import numpy as np
+
+
+@dataclass
+class Parametri:
+    """Valorile de pornire sunt recomandările din cursul 4, pagina 85."""
+
+    populatie: int = 50
+    generatii: int = 100
+    incrucisare: float = 0.9  # probabilitatea pentru o pereche de părinți
+    mutatie: float = 0.1  # probabilitatea pentru o genă
+    fel_mutatie: str = "resetare"  # sau "gaussiana", cu deviația 0,1 * C
+    C: float = 1.0
+    samanta: int = 0
+
+
+def puncte_2d(n: int = 60, samanta: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """Puncte de probă: jumătate în jurul lui (2, 2), cu y = +1, și jumătate în jurul lui (-2, -2), cu y = -1."""
+    raise NotImplementedError("Cosmin 1: puncte_2d")
+
+
+def fitness(alfa: np.ndarray, K: np.ndarray, y: np.ndarray) -> float:
+    """Funcția duală W(alfa) din cursul 12, pagina 27. Algoritmul o maximizează."""
+    raise NotImplementedError("Cosmin 1: fitness")
+
+
+def ajusteaza(alfa: np.ndarray, y: np.ndarray, C: float) -> np.ndarray:
+    """Întoarce un vector nou, cu 0 <= alfa <= C și suma alfa * y egală cu 0."""
+    raise NotImplementedError("Cosmin 2: ajusteaza")
+
+
+def rezolva(
+    K: np.ndarray,
+    y: np.ndarray,
+    parametri: Parametri,
+    la_generatie: Callable[[int, float], None] | None = None,
+) -> tuple[np.ndarray, list[float]]:
+    """Rulează algoritmul evolutiv. Întoarce cel mai bun alfa și istoricul fitness-ului.
+
+    Istoricul are `generatii + 1` valori: cel mai bun individ de la început și de după fiecare generație.
+    `la_generatie(numar, fitness)` se cheamă după fiecare generație, cu numărul pornind de la 1.
+    """
+    raise NotImplementedError("Cosmin 3: rezolva")

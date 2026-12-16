@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+# fișierele de lucru ale fiecăruia
+AGENTS.md
+CLAUDE.md
+pregatire/
