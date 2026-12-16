@@ -75,6 +75,7 @@ Activează mediul `.venv` înaintea oricărei comenzi. Până la legarea părți
 ## Harta
 
 - [Proiectul pe înțeles](docs/pe-inteles.md): ce face fiecare parte, fără formule grele
+- [Proiectarea](docs/proiectare.md): modulele, datele dintre ele și motivele alegerilor
 - [Întrebările profesorului](docs/intrebari-profesor.md): întrebări și răspunsuri pentru prezentare
 - [Datele](date/README.md): sursa și licența mesajelor
 - Capitolele documentației: [problema și datele](documentatie/1-problema-si-datele.md),
