@@ -39,7 +39,16 @@ def fitness(alfa: np.ndarray, K: np.ndarray, y: np.ndarray) -> float:
 
 def ajusteaza(alfa: np.ndarray, y: np.ndarray, C: float) -> np.ndarray:
     """Întoarce un vector nou, cu 0 <= alfa <= C și suma alfa * y egală cu 0."""
-    raise NotImplementedError("Cosmin 2: ajusteaza")
+    a = np.clip(np.asarray(alfa, dtype=float), 0.0, C)
+    suma_plus = float(np.sum(a[y > 0]))
+    suma_minus = float(np.sum(a[y < 0]))
+    if suma_plus == 0 or suma_minus == 0:
+        return np.zeros_like(a)
+    if suma_plus > suma_minus:
+        a[y > 0] *= suma_minus / suma_plus
+    else:
+        a[y < 0] *= suma_plus / suma_minus
+    return a
 
 
 def rezolva(
