@@ -21,12 +21,20 @@ class Parametri:
 
 def puncte_2d(n: int = 60, samanta: int = 0) -> tuple[np.ndarray, np.ndarray]:
     """Puncte de probă: jumătate în jurul lui (2, 2), cu y = +1, și jumătate în jurul lui (-2, -2), cu y = -1."""
-    raise NotImplementedError("Cosmin 1: puncte_2d")
+    rng = np.random.default_rng(samanta)
+    jumatate = n // 2
+    rest = n - jumatate
+    X_plus = rng.normal(loc=(2, 2), scale=0.5, size=(jumatate, 2))
+    X_minus = rng.normal(loc=(-2, -2), scale=0.5, size=(rest, 2))
+    X = np.vstack([X_plus, X_minus])
+    y = np.concatenate([np.ones(jumatate), -np.ones(rest)])
+    return X, y
 
 
 def fitness(alfa: np.ndarray, K: np.ndarray, y: np.ndarray) -> float:
     """Funcția duală W(alfa) din cursul 12, pagina 27. Algoritmul o maximizează."""
-    raise NotImplementedError("Cosmin 1: fitness")
+    ay = alfa * y
+    return float(np.sum(alfa) - 0.5 * ay @ K @ ay)
 
 
 def ajusteaza(alfa: np.ndarray, y: np.ndarray, C: float) -> np.ndarray:
