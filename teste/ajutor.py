@@ -1,9 +1,9 @@
-"""Testele contractului sar cât timp partea lor nu e scrisă. La legare (Mihai 4), SARE devine False."""
+"""Testele contractului sar cât timp partea lor nu e scrisă. De la legare (Mihai 4), SARE e False și o parte lipsă pică."""
 
 import functools
 import unittest
 
-SARE = True
+SARE = False
 
 
 def contract(functie):
