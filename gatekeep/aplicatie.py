@@ -116,9 +116,6 @@ class Fereastra:
         self.radacina.update()
         try:
             rezultat = self.functie_antrenare(p, self.la_generatie)
-        except Exception as eroare:
-            self.rezultate.config(text=f"Antrenarea s-a oprit: {eroare}")
-        else:
             self.pune_model(rezultat["model"])
             self.rezultate.config(
                 text=text_metrici("Antrenare", rezultat["antrenare"])
@@ -126,8 +123,14 @@ class Fereastra:
                 + text_metrici("Test", rezultat["test"])
                 + f"\nFitness {rezultat['istoric'][-1]:.2f}, în {rezultat['secunde']:.1f} secunde."
             )
-        self.deseneaza()
-        self.buton_antreneaza.config(state="normal")
+            self.deseneaza()
+            self.buton_antreneaza.config(state="normal")
+        except tk.TclError:
+            pass  # fereastra a fost închisă în timpul antrenării, deci nu mai avem unde scrie
+        except Exception as eroare:
+            self.rezultate.config(text=f"Antrenarea s-a oprit: {eroare}")
+            self.deseneaza()
+            self.buton_antreneaza.config(state="normal")
 
     def la_generatie(self, numar, fitness):
         """Algoritmul evolutiv apelează funcția asta după fiecare generație."""

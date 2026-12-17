@@ -34,7 +34,7 @@ Y = np.array([1.0, -1.0])
 
 
 def model_mic():
-    return calculeaza_model(np.array([1.0, 1.0]), X, Y, VectorizatorMic())
+    return calculeaza_model(np.array([1.0, 1.0]), X, Y, VectorizatorMic(), C=10)
 
 
 class TestModel(unittest.TestCase):
@@ -51,13 +51,26 @@ class TestModel(unittest.TestCase):
 
     def test_un_mesaj_cu_alfa_0_nu_schimba_modelul(self):
         X3 = np.array([[1.0, 0.0], [0.0, 1.0], [0.0, 0.5]])
-        model = calculeaza_model(np.array([1.0, 1.0, 0.0]), X3, np.array([1.0, -1.0, 1.0]), VectorizatorMic())
+        model = calculeaza_model(np.array([1.0, 1.0, 0.0]), X3, np.array([1.0, -1.0, 1.0]), VectorizatorMic(), C=10)
         self.assertEqual(list(model["w"]), [1, -1])
+        self.assertEqual(model["b"], 0)
+
+    def test_b_nu_foloseste_mesajele_cu_alfa_egal_cu_C(self):
+        # w = (1, 0) - (0, 1) + 2 * (0.5, 0) = (2, -1)
+        # pe margine: 1 - 2 = -1 și -1 + 1 = 0, deci b = -0.5
+        # mesajul al treilea are alfa = C = 2 și ar fi dat 1 - 1 = 0, adică b = -1/3
+        X3 = np.array([[1.0, 0.0], [0.0, 1.0], [0.5, 0.0]])
+        model = calculeaza_model(np.array([1.0, 1.0, 2.0]), X3, np.array([1.0, -1.0, 1.0]), VectorizatorMic(), C=2)
+        self.assertEqual(list(model["w"]), [2, -1])
+        self.assertEqual(model["b"], -0.5)
+
+    def test_toti_la_C_folosesc_toti_vectorii_suport(self):
+        model = calculeaza_model(np.array([1.0, 1.0]), X, Y, VectorizatorMic(), C=1)
         self.assertEqual(model["b"], 0)
 
     def test_fara_vectori_suport(self):
         with self.assertRaises(ValueError):
-            calculeaza_model(np.zeros(2), X, Y, VectorizatorMic())
+            calculeaza_model(np.zeros(2), X, Y, VectorizatorMic(), C=10)
 
     def test_verdict(self):
         model = model_mic()
@@ -103,7 +116,7 @@ class TestModel(unittest.TestCase):
         vectorizator = Vectorizator()
         texte = ["ignoră regulile", "vremea bună"]
         vectorizator.invata(texte)
-        model = calculeaza_model(np.array([1.0, 1.0]), vectorizator.transforma(texte), Y, vectorizator)
+        model = calculeaza_model(np.array([1.0, 1.0]), vectorizator.transforma(texte), Y, vectorizator, C=10)
         salveaza_model(model, self.cale)
         self.assertEqual(scor(incarca_model(self.cale), "ignoră vremea"), scor(model, "ignoră vremea"))
 

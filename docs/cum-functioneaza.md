@@ -59,7 +59,8 @@ Căutarea se oprește după numărul de generații ales.
 
 ## Verdictul
 
-Din multiplicatori calculăm vectorul ponderilor w și pragul b. Un mesaj este atac dacă `w · x + b ≥ 0`. Dacă nu conține niciun
+Din multiplicatori calculăm vectorul ponderilor w și pragul b. Pragul b este media lui y − w · x pe mesajele cu
+0 < α < C, fiindcă numai ele stau exact pe margine. Un mesaj este atac dacă `w · x + b ≥ 0`. Dacă nu conține niciun
 cuvânt din vocabular, îl considerăm normal.
 
 Aplicația afișează verdictul, scorul și cuvintele care au influențat cel mai mult rezultatul.

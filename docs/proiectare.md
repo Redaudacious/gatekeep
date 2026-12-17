@@ -82,7 +82,7 @@ Indicele i se referă la același mesaj în `texte`, `y`, `X`, `K` și `alfa`, d
 | `fitness(alfa, K, y)` | valoarea funcției duale W(α) |
 | `ajusteaza(alfa, y, C)` | un vector nou, care respectă constrângerile |
 | `rezolva(K, y, parametri, la_generatie)` | `(alfa, istoric)` |
-| `calculeaza_model(alfa, X, y, vectorizator)` | modelul, ca dicționar |
+| `calculeaza_model(alfa, X, y, vectorizator, C)` | modelul, ca dicționar |
 | `scor(model, text)` și `e_atac(model, text)` | un număr și un verdict |
 | `salveaza_model(model, cale)` și `incarca_model(cale)` | scrie și citește `model.json` |
 | `metrici(y, prezis)` | matricea de confuzie, acuratețea, precizia și recall-ul |
@@ -106,7 +106,7 @@ sequenceDiagram
         E-->>F: la_generatie(număr, fitness)
     end
     E-->>A: alfa, istoric
-    A->>M: calculeaza_model(alfa, X, y, vectorizator)
+    A->>M: calculeaza_model(alfa, X, y, vectorizator, C)
     M-->>A: modelul
     A-->>F: modelul, istoricul și metricile
 ```
@@ -184,6 +184,7 @@ Listele `vocabular`, `idf` și `w` au aceeași lungime și aceeași ordine.
 | modelul nu prezice niciun atac | `metrici` dă precizia 0, fără împărțire la zero |
 | un parametru din aplicație nu este valid | antrenarea nu pornește și apare un mesaj cu problema găsită |
 | antrenarea se oprește cu o eroare | aplicația afișează eroarea și rămâne deschisă |
+| fereastra se închide în timpul antrenării | `porneste` se oprește fără mesaj, fiindcă nu mai are unde scrie |
 
 ## Decizii
 

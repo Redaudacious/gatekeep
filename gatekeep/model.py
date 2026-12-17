@@ -13,18 +13,26 @@ from gatekeep.tfidf import Vectorizator
 VERSIUNE = 1
 
 
-def calculeaza_model(alfa, X, y, vectorizator):
-    """Calculează w și b din multiplicatorii găsiți de algoritmul evolutiv."""
+def calculeaza_model(alfa, X, y, vectorizator, C):
+    """Calculează w și b din multiplicatorii găsiți de algoritmul evolutiv. C este cel folosit la antrenare."""
     # w este suma vectorilor alfa[i] * y[i] * X[i] (cursul 12, pagina 28)
     w = np.zeros(X.shape[1])
     for i in range(len(alfa)):
         w = w + alfa[i] * y[i] * X[i]
 
-    # b este media diferențelor y[i] - w * X[i], numai pentru vectorii suport (cursul 12, pagina 29)
+    # b este media diferențelor y[i] - w * X[i] (cursul 12, pagina 29).
+    # Luăm numai mesajele cu 0 < alfa[i] < C: numai ele stau exact pe margine.
+    # Un mesaj cu alfa[i] = C e o greșeală permisă de C, deci nu stă pe margine.
+    margine = 0.000001  # o diferență mai mică o considerăm 0, din cauza rotunjirilor
     diferente = []
     for i in range(len(alfa)):
-        if alfa[i] > 0.000001:  # o valoare mai mică o considerăm 0, din cauza rotunjirilor
+        if margine < alfa[i] < C - margine:
             diferente.append(y[i] - np.dot(w, X[i]))
+    if len(diferente) == 0:
+        # niciun mesaj nu stă pe margine, deci folosim toți vectorii suport
+        for i in range(len(alfa)):
+            if alfa[i] > margine:
+                diferente.append(y[i] - np.dot(w, X[i]))
     if len(diferente) == 0:
         raise ValueError("toți multiplicatorii sunt 0, deci nu există vectori suport")
     b = sum(diferente) / len(diferente)
