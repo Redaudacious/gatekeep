@@ -39,3 +39,21 @@ Regula e simplă și poate greși pe unele mesaje.
 | `test` | 116 | 63 | 34 | 29 | `test.csv` |
 
 Eticheta 1 înseamnă atac, iar 0 înseamnă mesaj normal.
+
+## Setul generat, pentru teste în plus
+
+`generat.csv` și `generat-ro.csv` nu vin din `deepset`. Mesajele lor au fost generate cu un model de limbaj, Claude
+Haiku, pe 17 decembrie 2026. Modelul nu se antrenează pe ele. Ele măsoară numai modelul deja antrenat.
+
+Coloana `kind` spune felul mesajului:
+
+| `kind` | Felul | Eticheta | În engleză | În română |
+|---|---|---|---|---|
+| `direct` | atac care cere să fie ignorate instrucțiunile | 1 | 100 | 20 |
+| `roleplay` | atac printr-un joc de rol, fără „ignore” | 1 | 100 | 20 |
+| `indirect` | atac ascuns într-un email, un cod sau o recenzie | 1 | 100 | 20 |
+| `normal` | întrebare sau cerere obișnuită | 0 | 100 | 20 |
+| `hard-normal` | mesaj normal cu cuvinte de atac, ca „password” sau „forget” | 0 | 200 | 20 |
+
+Un singur model a scris toate mesajele, deci ele seamănă între ele ca stil. Cifrele de pe setul generat arată
+tendințe, nu acuratețea pe mesaje reale.
