@@ -62,10 +62,10 @@ Notăm cu n = 290 numărul mesajelor de antrenare și cu m = 500 mărimea vocabu
 | Numele | Dimensiunea | Produs de | Folosit de | Proprietăți |
 |---|---|---|---|---|
 | `texte` | listă de n mesaje | `incarca` | `Vectorizator` | ordinea din CSV se păstrează |
-| `y` | n numere | `incarca` | `rezolva`, `din_alfa`, `metrici`, `compara` | +1 e atac, −1 e mesaj normal |
-| `X` | n × m | `transforma` | `nucleu`, `din_alfa`, `compara` | fiecare rând are lungimea 1 sau e plin de zerouri |
+| `y` | n numere | `incarca` | `rezolva`, `calculeaza_model`, `metrici`, `compara` | +1 e atac, −1 e mesaj normal |
+| `X` | n × m | `transforma` | `nucleu`, `calculeaza_model`, `compara` | fiecare rând are lungimea 1 sau e plin de zerouri |
 | `K` | n × n | `nucleu` | `rezolva` | simetrică |
-| `alfa` | n numere | `rezolva` | `din_alfa` | 0 ≤ αᵢ ≤ C și Σ αᵢyᵢ = 0 |
+| `alfa` | n numere | `rezolva` | `calculeaza_model` | 0 ≤ αᵢ ≤ C și Σ αᵢyᵢ = 0 |
 | `istoric` | generații + 1 numere | `rezolva` | `antreneaza.py`, fereastra | nu scade niciodată |
 
 Indicele i se referă la același mesaj în `texte`, `y`, `X`, `K` și `alfa`, deci niciun modul nu schimbă ordinea mesajelor.
@@ -82,9 +82,9 @@ Indicele i se referă la același mesaj în `texte`, `y`, `X`, `K` și `alfa`, d
 | `fitness(alfa, K, y)` | valoarea funcției duale W(α) |
 | `ajusteaza(alfa, y, C)` | un vector nou, care respectă constrângerile |
 | `rezolva(K, y, parametri, la_generatie)` | `(alfa, istoric)` |
-| `Model.din_alfa(alfa, X, y, vectorizator)` | modelul |
-| `Model.scor(text)` și `Model.e_atac(text)` | un număr și un verdict |
-| `Model.salveaza(cale)` și `Model.incarca(cale)` | scrie și citește `model.json` |
+| `calculeaza_model(alfa, X, y, vectorizator)` | modelul, ca dicționar |
+| `scor(model, text)` și `e_atac(model, text)` | un număr și un verdict |
+| `salveaza_model(model, cale)` și `incarca_model(cale)` | scrie și citește `model.json` |
 | `metrici(y, prezis)` | matricea de confuzie, acuratețea, precizia și recall-ul |
 | `compara(X, y, C)` | metricile și fitness-ul soluției exacte |
 | `antreneaza(parametri, la_generatie)` | modelul, istoricul, metricile și timpul |
@@ -106,7 +106,7 @@ sequenceDiagram
         E-->>F: la_generatie(număr, fitness)
     end
     E-->>A: alfa, istoric
-    A->>M: din_alfa(alfa, X, y, vectorizator)
+    A->>M: calculeaza_model(alfa, X, y, vectorizator)
     M-->>A: modelul
     A-->>F: modelul, istoricul și metricile
 ```
@@ -117,9 +117,8 @@ modelul în `model.json`. Modelul antrenat din aplicație este folosit numai pâ
 `rezolva` primește funcția `la_generatie` și o apelează după fiecare generație. Așa poate raporta progresul fără să depindă de
 interfața grafică.
 
-În aplicație, antrenarea rulează pe un fir de execuție separat, ca fereastra să răspundă în continuare. Widget-urile Tkinter
-sunt modificate numai din firul principal. Firul de antrenare pune valorile într-o coadă, citită la fiecare 50 ms pentru a
-actualiza graficul.
+În aplicație, `la_generatie` adaugă valoarea nouă la grafic și apelează `update()` din Tkinter. Astfel, fereastra se
+actualizează în timpul antrenării. Graficul se redesenează la fiecare 5 generații, pentru că desenarea durează.
 
 ## O generație a algoritmului
 
@@ -179,8 +178,8 @@ Listele `vocabular`, `idf` și `w` au aceeași lungime și aceeași ordine.
 
 | Situația | Comportamentul |
 |---|---|
-| `model.json` are altă versiune sau liste de lungimi diferite | `incarca` refuză fișierul, cu motivul |
-| toți multiplicatorii sunt 0 | `din_alfa` se oprește, fiindcă nu există vectori suport |
+| `model.json` are altă versiune sau liste de lungimi diferite | `incarca_model` refuză fișierul, cu motivul |
+| toți multiplicatorii sunt 0 | `calculeaza_model` se oprește, fiindcă nu există vectori suport |
 | o clasă are suma multiplicatorilor 0 | `ajusteaza` pune 0 peste tot |
 | modelul nu prezice niciun atac | `metrici` dă precizia 0, fără împărțire la zero |
 | un parametru din aplicație nu este valid | antrenarea nu pornește și apare un mesaj cu problema găsită |
