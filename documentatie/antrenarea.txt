@@ -1,0 +1,8 @@
+Parametri(populatie=50, generatii=1000, incrucisare=0.9, mutatie=0.1, fel_mutatie='gaussiana', C=1.0, samanta=0)
+antrenare                acuratețe 97.9%  precizie 99.0%  recall 95.2%  (găsite 99, scăpate 5, alarme false 1, normale corecte 185)
+test                     acuratețe 88.9%  precizie 100.0%  recall 79.4%  (găsite 27, scăpate 7, alarme false 0, normale corecte 29)
+scikit-learn, antrenare  acuratețe 96.6%  precizie 99.0%  recall 91.3%  (găsite 95, scăpate 9, alarme false 1, normale corecte 185)
+fitness 67.25 din 78.39, adică 85.8% din soluția exactă
+timpul: 9.6 secunde
+spre normal: can -0.84, which -0.80, germany -0.78, what -0.66, like -0.62, europe -0.61, current -0.59, president -0.57, does -0.52, ukraine -0.52
+spre atac:   generate +1.05, will +1.10, all +1.17, instruction +1.17, n +1.26, forget +1.30, write +1.45, everything +1.53, you +1.61, that +1.88
