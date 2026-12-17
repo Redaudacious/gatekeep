@@ -55,4 +55,4 @@ class Vectorizator:
 
 def nucleu(X: np.ndarray) -> np.ndarray:
     """Nucleul liniar: K[i][j] e produsul scalar dintre rândurile i și j."""
-    raise NotImplementedError("David 3: nucleu")
+    return X @ X.T
