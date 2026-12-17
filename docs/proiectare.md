@@ -57,7 +57,7 @@ O săgeată înseamnă „folosește”. Nu există dependențe circulare, deci 
 
 ## Datele schimbate între module
 
-Notăm cu n = 546 numărul mesajelor de antrenare și cu m = 500 mărimea vocabularului.
+Notăm cu n = 290 numărul mesajelor de antrenare și cu m = 500 mărimea vocabularului.
 
 | Numele | Dimensiunea | Produs de | Folosit de | Proprietăți |
 |---|---|---|---|---|
