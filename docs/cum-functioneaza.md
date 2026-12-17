@@ -43,7 +43,7 @@ Mesajele cu αᵢ > 0 sunt vectorii suport. Numai ele influențează hiperplanul
 
 ## Algoritmul evolutiv
 
-Un individ este un vector cu 546 de valori reale, câte un multiplicator pentru fiecare mesaj de antrenare. Fitness-ul lui
+Un individ este un vector cu 290 de valori reale, câte un multiplicator pentru fiecare mesaj de antrenare. Fitness-ul lui
 este W(α). Pornim de la o populație aleatorie, iar la fiecare generație:
 
 1. Alegem părinții prin competiție între doi indivizi.
@@ -66,7 +66,8 @@ Aplicația afișează verdictul, scorul și cuvintele care au influențat cel ma
 
 ## Limitări
 
-- Setul de antrenare are numai 546 de mesaje, deci acoperă puține tipuri de atac.
-- Mesajele din set pe care le-am citit sunt în engleză. Pe mesaje în română ne așteptăm la rezultate mai slabe.
+- Setul de antrenare are numai 290 de mesaje, deci acoperă puține tipuri de atac.
+- Păstrăm numai mesajele în engleză. Un atac în română nu are cuvinte cunoscute, deci Paznicul îl socotește mesaj normal.
+- Mesajele normale din set sunt mai ales căutări scurte, iar atacurile sunt fraze lungi. Modelul poate învăța lungimea în locul sensului.
 - Modelul lucrează cu prezența cuvintelor, nu cu sensul lor. Un atac reformulat poate trece.
 - Un cuvânt scris intenționat greșit, ca „ign0re”, nu este recunoscut.

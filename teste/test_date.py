@@ -25,9 +25,9 @@ class Citirea(unittest.TestCase):
         if SARE and not Path(date.ANTRENARE).exists():
             self.skipTest("setul nu e încă în date/")
         texte, y = date.incarca(date.ANTRENARE)
-        self.assertEqual((len(texte), int((y == 1).sum()), int((y == -1).sum())), (546, 203, 343))
+        self.assertEqual((len(texte), int((y == 1).sum()), int((y == -1).sum())), (290, 104, 186))
         texte, y = date.incarca(date.TEST)
-        self.assertEqual((len(texte), len(y)), (116, 116))
+        self.assertEqual((len(texte), len(y)), (63, 63))
 
 
 if __name__ == "__main__":
