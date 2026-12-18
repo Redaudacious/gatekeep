@@ -20,7 +20,7 @@ CALE_EXEMPLE = "teste/exemple.json"
 
 # Parametrii modelului din depozit. Îi alegem după fitness, nu după cifrele de test.
 # Din 4 variante încercate, mutația gaussiană cu 1000 de generații a avut fitness-ul cel mai mare.
-# Le schimbăm dacă experimentele lui Cosmin (issue-ul 11) găsesc o variantă mai bună.
+# Experimentele lui Cosmin, din gatekeep/experimente.py, au dat aceeași ordine pe trei semințe.
 FINALI = Parametri(generatii=1000, fel_mutatie="gaussiana")
 
 # Mesaje grele pentru orice program care citește model.json: semne, majuscule, diacritice, text gol.
@@ -71,7 +71,10 @@ def antreneaza(parametri, la_generatie=None):
 
 
 def scrie_exemple(model):
-    """Scrie mesaje cu scorurile lor. Poarta din Rust le folosește ca să verifice că dă aceleași scoruri."""
+    """Scrie mesaje cu scorurile lor, în teste/exemple.json.
+
+    Testul din teste/test_legarea.py verifică prin ele că model.json dă aceleași scoruri.
+    """
     texte, _ = date.incarca(date.ANTRENARE)
     atacuri = []
     normale = []
