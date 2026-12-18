@@ -1,8 +1,8 @@
-# Paznicul — a prompt-injection detector
+# Gatekeep — a prompt-injection detector
 
 [Română](README.ro.md)
 
-Paznicul ("the gatekeeper") reads a message sent to a language model and decides if it is a prompt-injection attack. A
+Gatekeep reads a message sent to a language model and decides if it is a prompt-injection attack. A
 linear support vector machine (SVM) gives the verdict. An evolutionary algorithm trains the SVM, in place of a
 quadratic-programming solver. Three students wrote it for the Artificial Intelligence course, in Python, with numpy.
 
