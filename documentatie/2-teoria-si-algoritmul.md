@@ -188,9 +188,9 @@ Pe cele trei configurații, fitness-ul mediu final este 46,41 pentru „din curs
 gaussiană, același timp aduce 67,47.
 
 Pe grafic, fiecare linie este media celor trei semințe. Axa orizontală este generația, iar axa verticală este fitness-ul
-mediu. Toate cele trei linii cresc repede la început, iar apoi câștigul scade. Linia „din curs” nu se vede pe grafic. Ea
-folosește aceleași semințe și aceeași mutație ca „mai lungă”. Deci primele 100 de generații ale celor două sunt identice,
-iar linia „mai lungă” o acoperă. „Mai lungă” continuă până la generația 1000 și urcă puțin. Linia „gaussiană” urcă mult mai
+mediu. Toate cele trei linii cresc repede la început, iar apoi câștigul scade. Linia „din curs” este mai groasă și stă
+deasupra. Ea folosește aceleași semințe și aceeași mutație ca „mai lungă”. Deci primele 100 de generații ale celor două
+sunt identice. „Mai lungă” continuă linia „din curs” până la generația 1000 și urcă puțin. Linia „gaussiană” urcă mult mai
 sus.
 
 Aici, mutația gaussiană a dat cel mai bun fitness. Ea schimbă genele puțin în jurul valorii curente. Mai multe generații cu

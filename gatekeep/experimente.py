@@ -62,10 +62,12 @@ def scrie_csv(randuri, cale):
 def deseneaza(istorice, cale):
     """Desenează fitness-ul mediu al celor trei semințe pentru fiecare configurație."""
     fig, ax = plt.subplots()
-    for nume, liste in istorice.items():
+    for i, (nume, liste) in enumerate(istorice.items()):
         generatii = np.arange(len(liste[0]))
         medie = np.mean(liste, axis=0)
-        ax.plot(generatii, medie, label=nume)
+        # prima linie stă deasupra și e mai groasă: „din curs” are aceleași prime 100 de generații ca „mai lungă”,
+        # iar altfel linia „mai lungă” ar acoperi-o
+        ax.plot(generatii, medie, label=nume, zorder=len(istorice) - i, linewidth=2.5 if i == 0 else 1.5)
     ax.set_xlabel("Generația")
     ax.set_ylabel("Fitness")
     ax.set_title("Fitness-ul mediu pe generații")
