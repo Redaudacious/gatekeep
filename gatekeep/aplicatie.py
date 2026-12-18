@@ -29,7 +29,7 @@ class Fereastra:
         self.model = None
         self.generatii = []
         self.valori = []
-        radacina.title("Paznicul")
+        radacina.title("Gatekeep")
 
         # parametrii, în stânga
         self.stanga = tk.Frame(radacina, padx=12, pady=12)
