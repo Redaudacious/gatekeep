@@ -54,7 +54,6 @@ Comenzile se dau din folderul proiectului, cu mediul `.venv` activat.
 - [Setul de date](date/README.md)
 - Capitole: [problema și datele](documentatie/1-problema-si-datele.md),
   [teoria și algoritmul](documentatie/2-teoria-si-algoritmul.md), [rezultatele](documentatie/3-rezultatele.md)
-- [Regulile de lucru în echipă](CONTRIBUTING.md)
 
 ## Autori
 
