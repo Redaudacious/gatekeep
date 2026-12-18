@@ -108,3 +108,8 @@ The code, the names and the documentation are in Romanian. The documents below e
 | [Mihai](https://github.com/Redaudacious) | model, evaluation, desktop app |
 
 The method uses only numpy and matplotlib. scikit-learn only checks the results.
+
+## License
+
+The code is under the [MIT License](LICENSE). The dataset in `date/` comes from `deepset/prompt-injections`, under
+Apache-2.0 and CC-BY-4.0.
