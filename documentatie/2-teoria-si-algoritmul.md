@@ -39,10 +39,10 @@ semn schimbat și crește W.
 
 Problema duală are două constrângeri:
 
-- `0 ≤ αᵢ ≤ C`: fiecare multiplicator este nenegativ și limitat de C. Fără limita de sus, W ar crește la nesfârșit. C este
-  penalizarea greșelilor.
-- `Σ αᵢ yᵢ = 0`: suma multiplicatorilor clasei +1 este egală cu suma multiplicatorilor clasei −1. Așa cele două clase se
-  echilibrează, iar w și b rămân corecte. Fără ea, W tot ar crește nemărginit.
+- `0 ≤ αᵢ ≤ C`: fiecare multiplicator este nenegativ și limitat de C. C este penalizarea greșelilor. Când clasele nu se
+  pot despărți cu un hiperplan, fără limita de sus W ar crește la nesfârșit.
+- `Σ αᵢ yᵢ = 0`: suma multiplicatorilor clasei +1 este egală cu suma multiplicatorilor clasei −1. Constrângerea vine din
+  derivata lagrangianului după b, care trebuie să fie 0. Fără ea, α nu ar mai corespunde unui hiperplan cu pragul b.
 
 Forma duală este potrivită pentru noi fiindcă depinde numai de K și de etichete. Ea nu depinde de vectorii individuali.
 Căutarea prin algoritm evolutiv trebuie să oprească soluțiile care ies din interval și cele care nu respectă suma.
@@ -166,29 +166,32 @@ lista este plină, populația veche este înlocuită. Codul păstrează cel mai 
 ## 6. Experimentele
 
 Am rulat trei configurații, fiecare cu trei semințe. Tabelul are toate cele 9 rulări din `documentatie/experimente.csv`.
-Tabelul are cifrele exacte din fișier, fără rotunjire.
+Tabelul are cifrele din fișier, rotunjite la două zecimale.
 
 | Configurația | Generații | Felul mutației | Mutația | Sămânța | Fitness final | Acuratețea pe antrenare | Acuratețea pe test | Timpul (s) |
 |---|---|---|---|---|---|---|---|---|
-| din curs | 100 | resetare | 0.1 | 0 | 47.24643249120641 | 0.9758620689655172 | 0.8888888888888888 | 0.22029015900079685 |
-| din curs | 100 | resetare | 0.1 | 1 | 46.29143874597594 | 0.9689655172413794 | 0.873015873015873 | 0.17814387700127554 |
-| din curs | 100 | resetare | 0.1 | 2 | 45.68900769234023 | 0.9655172413793104 | 0.873015873015873 | 0.1767965250000998 |
-| mai lungă | 1000 | resetare | 0.1 | 0 | 50.139084622400226 | 0.9655172413793104 | 0.8571428571428571 | 1.7554417479987023 |
-| mai lungă | 1000 | resetare | 0.1 | 1 | 50.722050558316646 | 0.9655172413793104 | 0.8571428571428571 | 1.7619298529989464 |
-| mai lungă | 1000 | resetare | 0.1 | 2 | 49.555592488228136 | 0.9586206896551724 | 0.8571428571428571 | 1.7552739330003533 |
-| gaussiană | 1000 | gaussiana | 0.1 | 0 | 67.25405896918105 | 0.9793103448275862 | 0.8888888888888888 | 1.804086238000309 |
-| gaussiană | 1000 | gaussiana | 0.1 | 1 | 67.7300130197043 | 0.9827586206896551 | 0.8571428571428571 | 1.8295075579990225 |
-| gaussiană | 1000 | gaussiana | 0.1 | 2 | 67.41333418651152 | 0.9827586206896551 | 0.8888888888888888 | 1.8545578729990666 |
+| din curs | 100 | resetare | 0,1 | 0 | 47,25 | 97,59% | 88,89% | 0,22 |
+| din curs | 100 | resetare | 0,1 | 1 | 46,29 | 96,90% | 87,30% | 0,18 |
+| din curs | 100 | resetare | 0,1 | 2 | 45,69 | 96,55% | 87,30% | 0,18 |
+| mai lungă | 1000 | resetare | 0,1 | 0 | 50,14 | 96,55% | 85,71% | 1,76 |
+| mai lungă | 1000 | resetare | 0,1 | 1 | 50,72 | 96,55% | 85,71% | 1,76 |
+| mai lungă | 1000 | resetare | 0,1 | 2 | 49,56 | 95,86% | 85,71% | 1,76 |
+| gaussiană | 1000 | gaussiana | 0,1 | 0 | 67,25 | 97,93% | 88,89% | 1,80 |
+| gaussiană | 1000 | gaussiana | 0,1 | 1 | 67,73 | 98,28% | 85,71% | 1,83 |
+| gaussiană | 1000 | gaussiana | 0,1 | 2 | 67,41 | 98,28% | 88,89% | 1,85 |
 
 ![Fitness-ul mediu pe generații](fitness.png)
 
-Pe cele trei configurații, fitness-ul mediu final este 46.40895964317419 pentru „din curs”, 50.138909222981674 pentru „mai
-lungă” și 67.46580205846563 pentru „gaussiană”. Timpii sunt 0,18–0,22 s pentru „din curs”, 1,75–1,76 s pentru „mai lungă”
-și 1,80–1,85 s pentru „gaussiană”. Aproape zece ori mai mult timp aduce aici un câștig mic de fitness.
+Pe cele trei configurații, fitness-ul mediu final este 46,41 pentru „din curs”, 50,14 pentru „mai lungă”
+și 67,47 pentru „gaussiană”. Timpii sunt 0,18–0,22 s pentru „din curs”, 1,75–1,76 s pentru „mai lungă”
+și 1,80–1,85 s pentru „gaussiană”. Cu resetarea, de aproape zece ori mai mult timp aduce un câștig mic de fitness, de la 46,41 la 50,14. Cu mutația
+gaussiană, același timp aduce 67,47.
 
 Pe grafic, fiecare linie este media celor trei semințe. Axa orizontală este generația, iar axa verticală este fitness-ul
-mediu. Toate cele trei linii cresc repede la început, iar apoi câștigul scade. Linia „din curs” se oprește la generația
-100. Linia „mai lungă” urcă puțin peste ea. Linia „gaussiană” urcă mult mai sus.
+mediu. Toate cele trei linii cresc repede la început, iar apoi câștigul scade. Linia „din curs” nu se vede pe grafic. Ea
+folosește aceleași semințe și aceeași mutație ca „mai lungă”. Deci primele 100 de generații ale celor două sunt identice,
+iar linia „mai lungă” o acoperă. „Mai lungă” continuă până la generația 1000 și urcă puțin. Linia „gaussiană” urcă mult mai
+sus.
 
 Aici, mutația gaussiană a dat cel mai bun fitness. Ea schimbă genele puțin în jurul valorii curente. Mai multe generații cu
 resetare ajută, dar mult mai puțin. Mihai a luat parametrii configurației gaussiane pentru modelul final, cum arată
